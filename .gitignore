@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.egg-info/
+.env
+.qdrant/
+data/corpus/*.pdf
+.pytest_cache/
+.ruff_cache/
+# Full answers include long passages from the papers. The summary is kept.
+evals/results/answers_v1.json
+evals/results/answers_citewright.json

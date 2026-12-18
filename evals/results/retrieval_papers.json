@@ -1,0 +1,181 @@
+[
+  {
+    "config": "v1: fixed chunks, dense + rerank",
+    "split": "dev",
+    "answer_in_top_1": "21/36",
+    "answer_in_top_5": "27/36",
+    "mrr@5": 0.651,
+    "context_chars": 2461,
+    "median_ms": 170.3,
+    "missed": [
+      "srcnn-data",
+      "vdsr-depth",
+      "vdsr-field",
+      "srgan-loss",
+      "swinir-params",
+      "realesrgan-order",
+      "vespcn-fusion",
+      "basicvsrpp-two",
+      "vrt-gain"
+    ]
+  },
+  {
+    "config": "v1: fixed chunks, dense + rerank",
+    "split": "test",
+    "answer_in_top_1": "7/16",
+    "answer_in_top_5": "8/16",
+    "mrr@5": 0.469,
+    "context_chars": 2444,
+    "median_ms": 170.3,
+    "missed": [
+      "t-vdsr-hours",
+      "t-vdsr-batch",
+      "t-srresnet-blocks",
+      "t-srgan-scale",
+      "t-esrgan-relativistic",
+      "t-hat-margin",
+      "t-icon-coupled",
+      "t-basicvsrpp-keep"
+    ]
+  },
+  {
+    "config": "Section-aware chunks, dense + rerank",
+    "split": "dev",
+    "answer_in_top_1": "20/36",
+    "answer_in_top_5": "29/36",
+    "mrr@5": 0.657,
+    "context_chars": 2067,
+    "median_ms": 201.6,
+    "missed": [
+      "srcnn-sparse",
+      "vdsr-field",
+      "srgan-loss",
+      "realesrgan-order",
+      "vespcn-fusion",
+      "basicvsr-prop",
+      "basicvsr-icon"
+    ]
+  },
+  {
+    "config": "Section-aware chunks, dense + rerank",
+    "split": "test",
+    "answer_in_top_1": "6/16",
+    "answer_in_top_5": "8/16",
+    "mrr@5": 0.408,
+    "context_chars": 2105,
+    "median_ms": 201.6,
+    "missed": [
+      "t-vdsr-hours",
+      "t-vdsr-batch",
+      "t-srresnet-blocks",
+      "t-srgan-scale",
+      "t-rnan-context",
+      "t-hat-margin",
+      "t-frvsr-flow",
+      "t-basicvsrpp-keep"
+    ]
+  },
+  {
+    "config": "+ hybrid",
+    "split": "dev",
+    "answer_in_top_1": "21/36",
+    "answer_in_top_5": "32/36",
+    "mrr@5": 0.693,
+    "context_chars": 2083,
+    "median_ms": 210.4,
+    "missed": [
+      "srcnn-sparse",
+      "srgan-loss",
+      "realesrgan-order",
+      "vespcn-fusion"
+    ]
+  },
+  {
+    "config": "+ hybrid",
+    "split": "test",
+    "answer_in_top_1": "8/16",
+    "answer_in_top_5": "11/16",
+    "mrr@5": 0.575,
+    "context_chars": 2105,
+    "median_ms": 210.4,
+    "missed": [
+      "t-vdsr-hours",
+      "t-srgan-scale",
+      "t-hat-margin",
+      "t-frvsr-flow",
+      "t-basicvsrpp-keep"
+    ]
+  },
+  {
+    "config": "+ title and section header",
+    "split": "dev",
+    "answer_in_top_1": "24/36",
+    "answer_in_top_5": "35/36",
+    "mrr@5": 0.802,
+    "context_chars": 2050,
+    "median_ms": 227.8,
+    "missed": [
+      "basicvsr-prop"
+    ]
+  },
+  {
+    "config": "+ title and section header",
+    "split": "test",
+    "answer_in_top_1": "9/16",
+    "answer_in_top_5": "16/16",
+    "mrr@5": 0.734,
+    "context_chars": 2016,
+    "median_ms": 227.8,
+    "missed": []
+  },
+  {
+    "config": "+ return parent passage",
+    "split": "dev",
+    "answer_in_top_1": "27/36",
+    "answer_in_top_5": "35/36",
+    "mrr@5": 0.845,
+    "context_chars": 7094,
+    "median_ms": 223.3,
+    "missed": [
+      "basicvsr-prop"
+    ]
+  },
+  {
+    "config": "+ return parent passage",
+    "split": "test",
+    "answer_in_top_1": "11/16",
+    "answer_in_top_5": "16/16",
+    "mrr@5": 0.807,
+    "context_chars": 7509,
+    "median_ms": 223.3,
+    "missed": []
+  },
+  {
+    "config": "Same, without reranking",
+    "split": "dev",
+    "answer_in_top_1": "23/36",
+    "answer_in_top_5": "33/36",
+    "mrr@5": 0.751,
+    "context_chars": 7366,
+    "median_ms": 98.0,
+    "missed": [
+      "swinir-params",
+      "vespcn-fusion",
+      "basicvsr-prop"
+    ]
+  },
+  {
+    "config": "Same, without reranking",
+    "split": "test",
+    "answer_in_top_1": "7/16",
+    "answer_in_top_5": "13/16",
+    "mrr@5": 0.573,
+    "context_chars": 7764,
+    "median_ms": 98.0,
+    "missed": [
+      "t-srresnet-blocks",
+      "t-hat-margin",
+      "t-frvsr-flow"
+    ]
+  }
+]

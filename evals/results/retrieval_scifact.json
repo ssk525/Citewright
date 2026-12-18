@@ -1,0 +1,51 @@
+[
+  {
+    "config": "BM25 only",
+    "recall@10": 0.8088,
+    "ndcg@10": 0.683,
+    "queries": 300,
+    "documents": 5183
+  },
+  {
+    "config": "Dense only",
+    "recall@10": 0.8306,
+    "ndcg@10": 0.7014,
+    "queries": 300,
+    "documents": 5183
+  },
+  {
+    "config": "Hybrid (RRF)",
+    "recall@10": 0.8619,
+    "ndcg@10": 0.7433,
+    "queries": 300,
+    "documents": 5183
+  },
+  {
+    "config": "Dense + MiniLM rerank",
+    "recall@10": 0.8256,
+    "ndcg@10": 0.6995,
+    "queries": 300,
+    "documents": 5183
+  },
+  {
+    "config": "Hybrid + MiniLM rerank",
+    "recall@10": 0.8356,
+    "ndcg@10": 0.6992,
+    "queries": 300,
+    "documents": 5183
+  },
+  {
+    "config": "Dense + BGE rerank",
+    "recall@10": 0.8409,
+    "ndcg@10": 0.7328,
+    "queries": 300,
+    "documents": 5183
+  },
+  {
+    "config": "Hybrid + BGE rerank",
+    "recall@10": 0.8612,
+    "ndcg@10": 0.7463,
+    "queries": 300,
+    "documents": 5183
+  }
+]

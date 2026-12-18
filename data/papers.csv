@@ -1,0 +1,16 @@
+name,arxiv_id,title,arxiv_year,task,backbone
+SRCNN,1501.00092,Image Super-Resolution Using Deep Convolutional Networks,2014,image,CNN
+VDSR,1511.04587,Accurate Image Super-Resolution Using Very Deep Convolutional Networks,2015,image,CNN
+SRGAN,1609.04802,Photo-Realistic Single Image Super-Resolution Using a Generative Adversarial Network,2016,image,GAN
+EDSR,1707.02921,Enhanced Deep Residual Networks for Single Image Super-Resolution,2017,image,CNN
+RCAN,1807.02758,Image Super-Resolution Using Very Deep Residual Channel Attention Networks,2018,image,CNN
+ESRGAN,1809.00219,ESRGAN: Enhanced Super-Resolution Generative Adversarial Networks,2018,image,GAN
+RNAN,1903.10082,Residual Non-local Attention Networks for Image Restoration,2019,image,CNN
+SwinIR,2108.10257,SwinIR: Image Restoration Using Swin Transformer,2021,image,Transformer
+Real-ESRGAN,2107.10833,Real-ESRGAN: Training Real-World Blind Super-Resolution with Pure Synthetic Data,2021,image,GAN
+HAT,2205.04437,Activating More Pixels in Image Super-Resolution Transformer,2022,image,Transformer
+VESPCN,1611.05250,Real-Time Video Super-Resolution with Spatio-Temporal Networks and Motion Compensation,2016,video,CNN
+FRVSR,1801.04590,Frame-Recurrent Video Super-Resolution,2018,video,RNN
+BasicVSR,2012.02181,BasicVSR: The Search for Essential Components in Video Super-Resolution and Beyond,2020,video,RNN
+BasicVSR++,2104.13371,BasicVSR++: Improving Video Super-Resolution with Enhanced Propagation and Alignment,2021,video,RNN
+VRT,2201.12288,VRT: A Video Restoration Transformer,2022,video,Transformer

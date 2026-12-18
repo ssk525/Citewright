@@ -1,0 +1,24 @@
+[
+  {
+    "system": "v1",
+    "single_paper": "8/16",
+    "comparison_or_table": "2/4",
+    "unanswerable_refused": "4/4",
+    "sentences_supported": "57/61",
+    "median_seconds": 12.120000000000001,
+    "mean_llm_calls": 3.8,
+    "mean_tokens": 7304,
+    "judge": "qwen3:14b"
+  },
+  {
+    "system": "citewright",
+    "single_paper": "13/16",
+    "comparison_or_table": "4/4",
+    "unanswerable_refused": "4/4",
+    "sentences_supported": "31/31",
+    "median_seconds": 7.28,
+    "mean_llm_calls": 4.9,
+    "mean_tokens": 7241,
+    "judge": "qwen3:14b"
+  }
+]

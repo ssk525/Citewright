@@ -1,0 +1,36 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.4
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant:/qdrant/storage
+
+  api:
+    build: .
+    depends_on: [qdrant]
+    environment: &env
+      CITEWRIGHT_QDRANT_URL: http://qdrant:6333
+      FASTEMBED_CACHE_PATH: /root/.cache/fastembed
+      # Ollama runs on the host, not in a container.
+      CITEWRIGHT_LLM_BASE_URL: http://host.docker.internal:11434
+    extra_hosts: &hosts ["host.docker.internal:host-gateway"]
+    volumes: &volumes
+      - ./data/corpus:/app/data/corpus:ro
+      - models:/root/.cache
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  ui:
+    build: .
+    depends_on: [qdrant]
+    environment: *env
+    extra_hosts: *hosts
+    volumes: *volumes
+    command: streamlit run src/citewright/ui.py --server.address 0.0.0.0
+    ports:
+      - "127.0.0.1:8501:8501"
+
+volumes:
+  qdrant:
+  models:

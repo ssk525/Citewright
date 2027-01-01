@@ -21,8 +21,8 @@ server = MCPServer("citewright")
 @server.tool()
 def search_papers(query: str, limit: int = 5) -> list[dict]:
     """Find passages in the indexed papers by meaning and by exact terms."""
-    # Capped at 20, so one call cannot request the whole index.
-    return [p.as_dict() for p in retrieve(check_question(query), top_k=min(limit, 20))]
+    # Kept between 1 and 20, so one call cannot request the whole index.
+    return [p.as_dict() for p in retrieve(check_question(query), top_k=max(1, min(limit, 20)))]
 
 
 @server.tool()

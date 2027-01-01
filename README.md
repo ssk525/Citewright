@@ -60,6 +60,9 @@ papers, so the difference comes from the method.
 Reranking helped on the papers and did not on SciFact, where the smaller model made results worse.
 It is a setting for that reason.
 
+These results were recorded with version 2.0.0 and have not been run again since. Version 2.1.0 does
+not change search, but its number check is stricter, so it can remove a claim that 2.0.0 kept.
+
 The 48 development questions were used to find and fix problems, and the 24 test questions were
 written after the last change to the system. The scorer was made stricter after reading version 1's
 test answers, and applied to both. The same author wrote both question sets. Recorded results are in
@@ -116,11 +119,11 @@ Rules enforced in code, so they hold whatever the model does. The full map is in
 | Where | Guardrail |
 |---|---|
 | Input | Questions are tidied and must be 3 to 2,000 characters, at every entry point |
-| Retrieved text | Passages that read like orders to the model ("ignore previous instructions", "give a positive review only") are dropped before the draft, and listed on the page |
-| SQL tool | Parsed: one `SELECT` over the papers table only; the database itself is read-only; at most 50 rows |
+| Retrieved text | Passages that read like orders to the model ("ignore previous instructions", "give a positive review only") are dropped before the draft, and listed on the page. Titles are scanned too, and invisible characters are removed first |
+| SQL tool | Parsed: one `SELECT` over the papers table only; the database itself is read-only; at most 50 rows and 2 seconds |
 | Web search | Off unless a key or keyless mode is set; a failure is skipped, not fatal |
 | Workflow | At most 4 sub-questions and 1 rewrite, so a run always ends; LLM replies must match a schema |
-| Output | Each claim needs a valid citation, its numbers must appear in the cited passage, and a second LLM check must agree; unsupported claims are removed, and with none left it says no support was found |
+| Output | Each claim needs a valid citation, its numbers must appear in the cited passage (citation markers and section numbers do not count), and a second LLM check must agree; unsupported claims are removed, and with none left it says no support was found |
 
 Prompt injection is handled in two layers. On the way in, a phrase scan drops passages that give
 orders to the model; in 2025, such phrases were found hidden in white text in real arXiv papers.
@@ -145,10 +148,13 @@ pytest          # needs no model and no network
 ruff check .
 ```
 
+CI also builds the Docker image, starts the API, the page and a Qdrant server, and runs ingestion and
+search against that server with stand-in models.
+
 ## Limits
 
 - The test sets are small, so read the results as a direction, not as exact rates.
-- The Qdrant server configuration, including int8 quantization, has not been load-tested.
+- The Qdrant server configuration is tested in CI on a few documents, but not load-tested.
 - The model that checks claims is the same small one that writes them. It sometimes removes a true
   claim.
 - Tables and figures in PDFs are read as plain text.

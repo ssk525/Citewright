@@ -1,10 +1,13 @@
 """Ingestion and hybrid search against a real in-process Qdrant, with stand-in models."""
 
+import os
+import uuid
+
 import numpy as np
 import pytest
 from qdrant_client import models as qm
 
-from citewright import ingest, models, retrieve, store
+from citewright import config, ingest, models, retrieve, store
 
 # Stand-in models: simple word hashing instead of real embeddings. They are fast and need no
 # download, but still put texts that share words close together, which is all the tests need.
@@ -73,6 +76,42 @@ def test_ingest_is_incremental(corpus, settings):
     stats = ingest.ingest(corpus)
     assert (stats["added"], stats["removed"]) == (1, 1)
     assert count(settings) == 1
+
+
+def test_a_wrong_or_empty_folder_leaves_the_index_alone(corpus, settings, tmp_path):
+    ingest.ingest(corpus)
+    (tmp_path / "empty").mkdir()
+    for folder in (tmp_path / "mistyped", tmp_path / "empty"):
+        with pytest.raises(FileNotFoundError):
+            ingest.ingest(folder)
+    assert count(settings) == 2
+
+
+def test_a_corrected_title_is_indexed_again(corpus, settings):
+    ingest.ingest(corpus)
+    with settings.papers_csv.open("a", encoding="utf-8") as f:
+        f.write("NEWNAME,a,A Better Title,2020,image,CNN\n")
+    stats = ingest.ingest(corpus)
+    assert (stats["added"], stats["skipped"]) == (1, 1)
+    assert retrieve.retrieve("RRDB block")[0].title == "NEWNAME: A Better Title"
+
+
+@pytest.mark.skipif("TEST_QDRANT_URL" not in os.environ, reason="needs a Qdrant server")
+def test_the_same_steps_work_on_a_qdrant_server(corpus, monkeypatch):
+    monkeypatch.setenv("CITEWRIGHT_QDRANT_URL", os.environ["TEST_QDRANT_URL"])
+    monkeypatch.setenv("CITEWRIGHT_COLLECTION", f"test-{uuid.uuid4().hex}")
+    config.get_settings.cache_clear()
+    store.get_client.cache_clear()
+    settings = config.get_settings()
+    try:
+        assert ingest.ingest(corpus)["added"] == 2
+        assert ingest.ingest(corpus)["skipped"] == 2
+        assert retrieve.retrieve("RRDB block")[0].source == "a"
+        (corpus / "b.md").unlink()
+        assert ingest.ingest(corpus)["removed"] == 1
+        assert count(settings) == 1
+    finally:
+        store.get_client().delete_collection(settings.collection)
 
 
 def test_retrieve_finds_an_exact_term(corpus):

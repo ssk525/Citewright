@@ -8,17 +8,32 @@ Endpoints:
 Interactive documentation is generated at /docs once the server is running.
 """
 
-from fastapi import FastAPI, HTTPException
+import httpx
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import store, web
 from .config import get_settings
 from .graph import ask
 from .guardrails import MAX_QUESTION_CHARS, MIN_QUESTION_CHARS, InvalidQuestion
-from .retrieve import retrieve
+from .retrieve import NotIndexed, retrieve
 from .verify import CheckedClaim
 
 app = FastAPI(title="CiteWright")
+
+
+# 503 "service unavailable": the request was fine, but something the service needs is missing.
+@app.exception_handler(NotIndexed)
+def not_indexed(request: Request, error: NotIndexed) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status_code=503)
+
+
+@app.exception_handler(httpx.HTTPError)
+def model_unavailable(request: Request, error: httpx.HTTPError) -> JSONResponse:
+    # The details go to the server log only: they can hold internal addresses.
+    print(f"language model request failed: {error}")
+    return JSONResponse({"detail": "The language model is not available."}, status_code=503)
 
 
 # --- Request and response formats. FastAPI validates them and lists them in /docs. ---

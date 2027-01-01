@@ -5,11 +5,14 @@ The page shows each workflow step as it finishes, then the answer, any claims th
 the cited sources, and the time each step took.
 """
 
+import httpx
 import streamlit as st
 
 from citewright import web
+from citewright.config import get_settings
 from citewright.graph import get_graph
 from citewright.guardrails import InvalidQuestion, check_question
+from citewright.retrieve import NotIndexed
 
 # The message shown when each workflow step (graph node) finishes.
 STEPS = {
@@ -51,19 +54,30 @@ if question:
     # --- Run the workflow, showing progress as each step finishes ---
     state: dict = {"question": question}
     with st.status("Working", expanded=True) as status:
-        # stream_mode="updates" yields {node name: fields it changed} after every step.
-        stream = get_graph().stream(
-            state, stream_mode="updates", config={"run_name": "answer_question"}
-        )
-        for event in stream:
-            for node, update in event.items():
-                state.update(update)  # rebuild the full state from the updates
-                st.write(STEPS[node])
-                if node in ("plan", "rewrite"):
-                    # Show the searches about to run, so the user sees what is being looked up.
-                    for task in state["tasks"]:
-                        if not task["sufficient"]:
-                            st.caption(f"{task['source']}: {task['query']}")
+        try:
+            # stream_mode="updates" yields {node name: fields it changed} after every step.
+            stream = get_graph().stream(
+                state, stream_mode="updates", config={"run_name": "answer_question"}
+            )
+            for event in stream:
+                for node, update in event.items():
+                    state.update(update)  # rebuild the full state from the updates
+                    st.write(STEPS[node])
+                    if node in ("plan", "rewrite"):
+                        # Show the searches about to run, so the user sees what is being looked up.
+                        for task in state["tasks"]:
+                            if not task["sufficient"]:
+                                st.caption(f"{task['source']}: {task['query']}")
+        except (NotIndexed, httpx.HTTPError) as error:
+            status.update(label="Stopped", state="error")
+            if isinstance(error, NotIndexed):
+                st.error(str(error))
+            else:
+                st.error(
+                    f"The language model did not answer at {get_settings().llm_base_url}. "
+                    "Check that it is running and that the model is installed."
+                )
+            st.stop()
         status.update(label="Done", state="complete", expanded=False)
 
     # --- The answer ---

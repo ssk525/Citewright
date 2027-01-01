@@ -49,7 +49,8 @@ said but more of it supported, is deliberate.
 
 "How many papers are about video?" needs every row, and top-k search never sees every row. Those
 questions go to a table. Generated SQL is parsed, must be one `SELECT` over one table, and runs on
-a connection that refuses writes.
+a connection that refuses writes. A safe query can still be endless, such as the table joined to
+itself many times, so each one is also stopped after 2 seconds.
 
 ## Web search only as a last resort
 

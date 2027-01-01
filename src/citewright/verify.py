@@ -57,6 +57,10 @@ Mark it unsupported if any part of the claim is missing from the passages or con
 A difference in wording is fine."""
 
 
+# The number in front of a heading, such as the "3.2." of "3.2. Network Architecture".
+_SECTION_NUMBER = re.compile(r"^\d+(?:\.\d+)*\.?\s+")
+
+
 def missing_numbers(claim: str, source: str) -> list[str]:
     """Numbers in the claim that appear nowhere in the source text."""
     # Commas are removed first, so "1,000" in a claim matches "1000" in a passage.
@@ -87,7 +91,13 @@ def check_claim(claim: Claim, passages: list[Passage], llm: LLM) -> CheckedClaim
     )
     # Stage 1, the number check.
     # Free, exact, and catches the most damaging kind of invention before any LLM call.
-    missing = missing_numbers(claim.text, source)
+    # It leaves out the [n] markers and section numbers added above: they are not evidence, and a
+    # claim about "1 block" must not pass because it cites passage [1].
+    evidence = "\n".join(
+        f"{p.title}\n{_SECTION_NUMBER.sub('', p.section)}\n{p.text}"
+        for p in (passages[n - 1] for n in cited)
+    )
+    missing = missing_numbers(claim.text, evidence)
     if missing:
         return result(False, f"not in the cited passage: {', '.join(missing)}")
     # Stage 2, the LLM check.

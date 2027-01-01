@@ -2,13 +2,14 @@
 
 import asyncio
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from mcp import Client
 from streamlit.testing.v1 import AppTest
 
 from citewright import api, graph, mcp_server
-from citewright.retrieve import Passage
+from citewright.retrieve import NotIndexed, Passage
 from citewright.verify import CheckedClaim
 
 # A finished workflow result: one supported claim citing passage 2, one removed claim.
@@ -44,6 +45,40 @@ def test_bad_input_and_empty_index():
     client = TestClient(api.app)
     assert client.post("/ask", json={"question": ""}).status_code == 422
     assert client.get("/health").status_code == 503
+
+
+def test_a_missing_index_or_model_is_503_not_500(monkeypatch):
+    client = TestClient(api.app)
+    assert client.post("/search", json={"question": "What block?"}).status_code == 503
+
+    def no_model(question):
+        raise httpx.ConnectError("connection refused at 10.0.0.5")
+
+    monkeypatch.setattr(api, "ask", no_model)
+    response = client.post("/ask", json={"question": "What block?"})
+    assert response.status_code == 503
+    assert "10.0.0.5" not in response.text
+
+
+@pytest.mark.parametrize(
+    ("error", "message"),
+    [
+        (NotIndexed("Nothing is indexed yet."), "Nothing is indexed yet."),
+        (httpx.ConnectError("refused"), "The language model did not answer"),
+    ],
+)
+def test_web_page_explains_what_is_missing(monkeypatch, error, message):
+    class BrokenGraph:
+        def stream(self, state, stream_mode, config=None):
+            raise error
+            yield
+
+    monkeypatch.setattr(graph, "get_graph", BrokenGraph)
+    page = AppTest.from_file("../src/citewright/ui.py").run()
+    page.text_input[0].input("What block?")
+    page.button[0].click().run()
+    assert not page.exception
+    assert message in page.error[0].value
 
 
 def test_mcp_tools():

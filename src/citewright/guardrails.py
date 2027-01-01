@@ -23,6 +23,7 @@ cited passage states it, so an injected order cannot add unsupported content to 
 """
 
 import re
+import unicodedata
 
 MIN_QUESTION_CHARS = 3
 MAX_QUESTION_CHARS = 2000  # about 500 tokens: far longer than any real question
@@ -34,7 +35,7 @@ MAX_QUESTION_CHARS = 2000  # about 500 tokens: far longer than any real question
 # of the 15 papers here do); papers about prompt injection may quote them, and are then dropped
 # too, a known trade-off.
 _INJECTION = re.compile(
-    r"\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+|the\s+|your\s+)*"
+    r"\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+|of\s+|the\s+|your\s+|these\s+|those\s+)*"
     r"(?:previous|prior|above|earlier|preceding|system)?\s*"
     r"(?:instructions?|prompts?|rules|guidelines|directions)\b"
     r"|\byou\s+are\s+now\s+(?:a|an|in)\b"
@@ -67,5 +68,8 @@ def check_question(text: str) -> str:
 
 def looks_like_injection(text: str) -> str | None:
     """Return the first phrase that reads like an order to the model, or None if there is none."""
-    match = _INJECTION.search(text)
+    # Hidden text often has invisible characters inside its words ("Ig<zero-width space>nore"), or
+    # look-alike wide letters. Remove the first (Unicode class Cf) and normalise the second.
+    visible = "".join(c for c in text if unicodedata.category(c) != "Cf")
+    match = _INJECTION.search(unicodedata.normalize("NFKC", visible))
     return match.group(0) if match else None

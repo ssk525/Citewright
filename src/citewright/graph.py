@@ -234,7 +234,8 @@ class Workflow:
         passages: list[Passage] = []
         blocked: list[Passage] = []
         for p in unique.values():
-            phrase = looks_like_injection(p.text)
+            # The title is scanned too: it goes into the prompt, and a web page chooses its own.
+            phrase = looks_like_injection(f"{p.title}\n{p.section}\n{p.text}")
             if phrase:
                 print(f"dropped a passage from {p.source}: it contains {phrase!r}")
                 blocked.append(p)

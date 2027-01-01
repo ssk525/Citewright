@@ -14,8 +14,8 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -25,3 +25,34 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+
+  # Builds the image, then checks the API, the page and the Qdrant server configuration.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose up -d --build
+      - name: The page is up, and the API reports that nothing is indexed yet
+        run: |
+          status() { curl -s -o /dev/null -w '%{http_code}' "$@" || true; }
+          for i in $(seq 1 60); do
+            [ "$(status localhost:8000/health)" = 503 ] && break
+            sleep 2
+          done
+          curl -s localhost:8000/health | grep "nothing is indexed"
+          curl -sf --retry 30 --retry-delay 2 --retry-all-errors localhost:8501/_stcore/health
+          # No language model runs here, so the answer must be a clear 503, not a crash.
+          test "$(status localhost:8000/ask -H 'Content-Type: application/json' -d '{"question": "What is RRDB?"}')" = 503
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e .[dev]
+      - name: Ingest and search against the Qdrant server
+        run: pytest tests/test_ingest.py
+        env:
+          TEST_QDRANT_URL: http://localhost:6333
+      - if: failure()
+        run: docker compose logs --tail 50

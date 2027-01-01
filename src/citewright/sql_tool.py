@@ -13,6 +13,8 @@ The query comes from a model, so it is treated as untrusted. Two independent lay
 
 import csv
 import sqlite3
+import threading
+import time
 
 import sqlglot
 from langsmith import traceable
@@ -24,6 +26,8 @@ from .llm import LLM
 
 TABLE = "papers"
 MAX_ROWS = 50  # never return more rows than this
+MAX_SECONDS = 2.0  # a real question over this small table takes milliseconds
+MAX_VALUE_BYTES = 1_000_000  # stops a query such as SELECT zeroblob(900000000)
 # The table description shown to the LLM, including the allowed values of the text columns.
 SCHEMA = (
     "papers(name TEXT, arxiv_id TEXT, title TEXT, arxiv_year INTEGER, "
@@ -78,14 +82,31 @@ def _connection() -> sqlite3.Connection:
     connection.commit()
     # A second layer behind the parser: SQLite itself now refuses every write.
     connection.execute("PRAGMA query_only = ON")
+    connection.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_VALUE_BYTES)
     return connection
+
+
+# One query at a time: the time limit below belongs to the shared connection, not to one query.
+_running = threading.Lock()
 
 
 def run(sql: str) -> list[dict]:
     """Check the query, run it, and return up to MAX_ROWS rows as dictionaries."""
-    cursor = _connection().execute(check(sql))
-    columns = [c[0] for c in cursor.description]  # the column names of the result
-    return [dict(zip(columns, row, strict=True)) for row in cursor.fetchmany(MAX_ROWS)]
+    safe = check(sql)
+    with _running:
+        connection = _connection()
+        # SQLite calls this every 10,000 steps, and stops the query when it returns True. Without
+        # it, joining the table to itself many times would pass the parser and never finish.
+        deadline = time.monotonic() + MAX_SECONDS
+        connection.set_progress_handler(lambda: time.monotonic() > deadline, 10_000)
+        try:
+            cursor = connection.execute(safe)
+            columns = [c[0] for c in cursor.description]  # the column names of the result
+            return [dict(zip(columns, row, strict=True)) for row in cursor.fetchmany(MAX_ROWS)]
+        except sqlite3.OperationalError as error:
+            if time.monotonic() > deadline:
+                raise UnsafeQuery(f"the query ran for more than {MAX_SECONDS:g} s") from error
+            raise
 
 
 # Traced as a "tool" step: the question, the SQL that ran and its rows.

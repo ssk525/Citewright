@@ -1,6 +1,7 @@
 """The SQL guard: allowed queries run, and every other kind is refused."""
 
 import sqlite3
+import time
 
 import pytest
 
@@ -37,6 +38,22 @@ def test_subquery_on_the_same_table_is_allowed():
 def test_everything_else_is_refused(sql):
     with pytest.raises(sql_tool.UnsafeQuery):
         sql_tool.run(sql)
+
+
+def test_an_endless_query_is_stopped(monkeypatch):
+    monkeypatch.setattr(sql_tool, "MAX_SECONDS", 0.2)
+    joined = ", ".join(f"papers p{i}" for i in range(30))  # 2 to the power 30 rows
+    start = time.monotonic()
+    with pytest.raises(sql_tool.UnsafeQuery, match="ran for more than"):
+        sql_tool.run(f"SELECT COUNT(*) FROM {joined}")
+    assert time.monotonic() - start < 5
+    # The limit is per query, so the next one runs normally.
+    assert len(sql_tool.run("SELECT name FROM papers")) == 2
+
+
+def test_a_query_cannot_build_a_huge_value():
+    with pytest.raises(sqlite3.Error):
+        sql_tool.run("SELECT zeroblob(900000000) FROM papers")
 
 
 def test_connection_itself_refuses_writes():

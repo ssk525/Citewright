@@ -27,6 +27,9 @@ Every design choice should be backed by a measurement. Version 2 must:
 | 7 | Every question takes the same multi-agent path | `graph.py` | Simple lookups pay the full cost |
 | 8 | Eval uses keywords as ground truth and has no recorded scores | `run_eval.py` | No evidence that the system works |
 
+Problems 1, 5 and 6 (for the facts table) were also fixed in version 1 itself in January 2027. The
+measurements here were made before that.
+
 ## 3. Structure map
 
 ```text

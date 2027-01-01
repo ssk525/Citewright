@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "citewright"
-version = "2.0.0"
+version = "2.1.0"
 description = "Question answering over research papers, with every citation checked."
 readme = "README.md"
 license = "MIT"

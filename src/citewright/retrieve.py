@@ -16,6 +16,10 @@ from . import models, store
 from .config import get_settings
 
 
+class NotIndexed(RuntimeError):
+    """Raised when a search runs before any paper has been indexed."""
+
+
 @dataclass
 class Passage:
     """A piece of evidence, numbered and cited in the answer."""
@@ -39,7 +43,7 @@ def retrieve(query: str, top_k: int | None = None) -> list[Passage]:
     s = get_settings()
     client = store.get_client()
     if not client.collection_exists(s.collection):
-        raise RuntimeError("Nothing is indexed yet. Run `python -m citewright.ingest` first.")
+        raise NotIndexed("Nothing is indexed yet. Run `python -m citewright.ingest` first.")
 
     # --- 1. Hybrid search ---
     points = store.search(
